@@ -1,0 +1,72 @@
+[
+  {
+    "question": "Which products are currently below their reorder level?",
+    "expected_sql": "SELECT name, inventory_count, reorder_level, (reorder_level - inventory_count) AS units_needed FROM products WHERE inventory_count < reorder_level ORDER BY units_needed DESC",
+    "category": "products",
+    "difficulty": "easy",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "How many products are there in each category?",
+    "expected_sql": "SELECT pc.name AS category, COUNT(p.id) AS product_count FROM products p JOIN product_categories pc ON pc.id = p.category_id GROUP BY pc.id, pc.name ORDER BY product_count DESC",
+    "category": "products",
+    "difficulty": "easy",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What are the 10 most expensive products and their margins?",
+    "expected_sql": "SELECT name, unit_price, cost, ROUND(unit_price - cost, 2) AS gross_margin FROM products ORDER BY unit_price DESC LIMIT 10",
+    "category": "products",
+    "difficulty": "easy",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "What is the average, minimum, and maximum margin percentage across all products?",
+    "expected_sql": "SELECT ROUND(AVG((unit_price - cost) / unit_price * 100), 2) AS avg_margin_pct, ROUND(MIN((unit_price - cost) / unit_price * 100), 2) AS min_margin_pct, ROUND(MAX((unit_price - cost) / unit_price * 100), 2) AS max_margin_pct FROM products",
+    "category": "products",
+    "difficulty": "easy",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "Which products have sold the most units from completed orders?",
+    "expected_sql": "SELECT p.name, SUM(oi.quantity) AS total_units_sold, COUNT(DISTINCT oi.order_id) AS times_ordered FROM products p JOIN order_items oi ON oi.product_id = p.id JOIN orders o ON o.id = oi.order_id WHERE o.status = 'completed' GROUP BY p.id, p.name ORDER BY total_units_sold DESC LIMIT 10",
+    "category": "products",
+    "difficulty": "medium",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What are the most profitable products by total gross profit?",
+    "expected_sql": "SELECT p.name, ROUND(SUM(oi.quantity * (oi.unit_price - p.cost)), 2) AS total_profit, SUM(oi.quantity) AS units_sold FROM products p JOIN order_items oi ON oi.product_id = p.id JOIN orders o ON o.id = oi.order_id WHERE o.status = 'completed' GROUP BY p.id, p.name ORDER BY total_profit DESC LIMIT 10",
+    "category": "products",
+    "difficulty": "medium",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What is the average margin percentage by product category?",
+    "expected_sql": "SELECT pc.name AS category, COUNT(p.id) AS product_count, ROUND(AVG((p.unit_price - p.cost) / p.unit_price * 100), 2) AS avg_margin_pct FROM products p JOIN product_categories pc ON pc.id = p.category_id GROUP BY pc.id, pc.name ORDER BY avg_margin_pct DESC",
+    "category": "products",
+    "difficulty": "medium",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "Which products have the highest average discount rate in completed orders?",
+    "expected_sql": "SELECT p.name, ROUND(AVG(oi.discount_pct) * 100, 1) AS avg_discount_pct, COUNT(oi.id) AS times_ordered FROM products p JOIN order_items oi ON oi.product_id = p.id JOIN orders o ON o.id = oi.order_id WHERE o.status = 'completed' GROUP BY p.id, p.name HAVING avg_discount_pct > 0 ORDER BY avg_discount_pct DESC LIMIT 10",
+    "category": "products",
+    "difficulty": "medium",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "Which products have never been ordered?",
+    "expected_sql": "SELECT p.name, p.unit_price, p.inventory_count, pc.name AS category FROM products p JOIN product_categories pc ON pc.id = p.category_id LEFT JOIN order_items oi ON oi.product_id = p.id WHERE oi.id IS NULL ORDER BY p.unit_price DESC",
+    "category": "products",
+    "difficulty": "hard",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "What are the top 10 products by revenue share of total completed sales?",
+    "expected_sql": "WITH product_rev AS (SELECT p.id, p.name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct)), 2) AS revenue FROM products p JOIN order_items oi ON oi.product_id = p.id JOIN orders o ON o.id = oi.order_id WHERE o.status = 'completed' GROUP BY p.id, p.name), total AS (SELECT SUM(revenue) AS total_rev FROM product_rev) SELECT pr.name, pr.revenue, ROUND(pr.revenue / t.total_rev * 100, 2) AS revenue_share_pct FROM product_rev pr, total t ORDER BY pr.revenue DESC LIMIT 10",
+    "category": "products",
+    "difficulty": "hard",
+    "expected_chart_type": "bar"
+  }
+]

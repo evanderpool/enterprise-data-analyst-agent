@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: enterprise-data-analyst-agent
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -e .
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DEMO_DB_PATH
+        value: data/demo.db
+      - key: AGENT_DB_PATH
+        value: data/agent.db
+      - key: DEFAULT_MODEL
+        value: claude-haiku-4-5-20251001
+      - key: QUALITY_MODEL
+        value: claude-sonnet-4-6
+      - key: MAX_QUERY_ROWS
+        value: "500"
+      - key: SQL_EXECUTION_TIMEOUT
+        value: "10"
+      - key: LANGSMITH_PROJECT
+        value: enterprise-data-analyst-agent
+      - key: LANGCHAIN_TRACING_V2
+        value: "true"
+      # Set these as secret env vars in the Render dashboard:
+      # ANTHROPIC_API_KEY
+      # LANGSMITH_API_KEY
+      # API_KEY

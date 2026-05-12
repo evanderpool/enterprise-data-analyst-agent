@@ -1,0 +1,72 @@
+[
+  {
+    "question": "How many total orders have been placed?",
+    "expected_sql": "SELECT COUNT(*) AS total_orders FROM orders",
+    "category": "sales",
+    "difficulty": "easy",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "What is the revenue and order count broken down by order status?",
+    "expected_sql": "SELECT status, COUNT(*) AS order_count, ROUND(SUM(total_amount), 2) AS total_revenue FROM orders GROUP BY status ORDER BY total_revenue DESC",
+    "category": "sales",
+    "difficulty": "easy",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What is the total revenue from completed orders?",
+    "expected_sql": "SELECT ROUND(SUM(total_amount), 2) AS total_revenue, COUNT(*) AS order_count FROM orders WHERE status = 'completed'",
+    "category": "sales",
+    "difficulty": "easy",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "What are the top 5 largest orders by value?",
+    "expected_sql": "SELECT o.id, c.name AS customer, o.total_amount, o.status, o.created_at FROM orders o JOIN customers c ON c.id = o.customer_id ORDER BY o.total_amount DESC LIMIT 5",
+    "category": "sales",
+    "difficulty": "easy",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "Who are the top 10 customers by total purchase value?",
+    "expected_sql": "SELECT c.name, c.segment, ROUND(SUM(o.total_amount), 2) AS total_purchases FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.status IN ('completed', 'refunded') GROUP BY c.id, c.name, c.segment ORDER BY total_purchases DESC LIMIT 10",
+    "category": "sales",
+    "difficulty": "medium",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What was the monthly revenue trend in 2025?",
+    "expected_sql": "SELECT strftime('%Y-%m', created_at) AS month, ROUND(SUM(total_amount), 2) AS revenue, COUNT(*) AS order_count FROM orders WHERE status = 'completed' AND strftime('%Y', created_at) = '2025' GROUP BY month ORDER BY month",
+    "category": "sales",
+    "difficulty": "medium",
+    "expected_chart_type": "line"
+  },
+  {
+    "question": "Which regions generated the most revenue from completed orders?",
+    "expected_sql": "SELECT r.name AS region, ROUND(SUM(o.total_amount), 2) AS revenue, COUNT(o.id) AS order_count FROM orders o JOIN regions r ON r.id = o.region_id WHERE o.status = 'completed' GROUP BY r.id, r.name ORDER BY revenue DESC",
+    "category": "sales",
+    "difficulty": "medium",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What is the average order value by customer segment?",
+    "expected_sql": "SELECT c.segment, COUNT(o.id) AS order_count, ROUND(AVG(o.total_amount), 2) AS avg_order_value, ROUND(SUM(o.total_amount), 2) AS total_revenue FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'completed' GROUP BY c.segment ORDER BY avg_order_value DESC",
+    "category": "sales",
+    "difficulty": "medium",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "Which sales reps have exceeded their annual quota based on completed order revenue?",
+    "expected_sql": "SELECT sr.name AS rep_name, sr.quota, ROUND(SUM(o.total_amount), 2) AS actual_revenue, ROUND(SUM(o.total_amount) / sr.quota * 100, 1) AS quota_pct_achieved FROM sales_reps sr LEFT JOIN orders o ON o.rep_id = sr.id AND o.status = 'completed' GROUP BY sr.id, sr.name, sr.quota HAVING actual_revenue > sr.quota ORDER BY quota_pct_achieved DESC",
+    "category": "sales",
+    "difficulty": "hard",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What is the net revenue breakdown by product category?",
+    "expected_sql": "SELECT pc.name AS category, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct)), 2) AS net_revenue, COUNT(DISTINCT o.id) AS orders FROM order_items oi JOIN products p ON p.id = oi.product_id JOIN product_categories pc ON pc.id = p.category_id JOIN orders o ON o.id = oi.order_id WHERE o.status = 'completed' GROUP BY pc.id, pc.name ORDER BY net_revenue DESC",
+    "category": "sales",
+    "difficulty": "hard",
+    "expected_chart_type": "bar"
+  }
+]

@@ -1,0 +1,72 @@
+[
+  {
+    "question": "How many customers are there in each segment?",
+    "expected_sql": "SELECT segment, COUNT(*) AS customer_count FROM customers GROUP BY segment ORDER BY customer_count DESC",
+    "category": "customers",
+    "difficulty": "easy",
+    "expected_chart_type": "pie"
+  },
+  {
+    "question": "How many customers are flagged as churn risk versus healthy?",
+    "expected_sql": "SELECT SUM(CASE WHEN churn_risk = 1 THEN 1 ELSE 0 END) AS at_risk, SUM(CASE WHEN churn_risk = 0 THEN 1 ELSE 0 END) AS healthy, COUNT(*) AS total FROM customers",
+    "category": "customers",
+    "difficulty": "easy",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "How many customers are there in each region?",
+    "expected_sql": "SELECT r.name AS region, COUNT(c.id) AS customer_count FROM customers c JOIN regions r ON r.id = c.region_id GROUP BY r.id, r.name ORDER BY customer_count DESC",
+    "category": "customers",
+    "difficulty": "easy",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "Who are the top 10 customers by lifetime value?",
+    "expected_sql": "SELECT name, segment, ROUND(lifetime_value, 2) AS lifetime_value FROM customers ORDER BY lifetime_value DESC LIMIT 10",
+    "category": "customers",
+    "difficulty": "easy",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What is the average lifetime value by customer segment?",
+    "expected_sql": "SELECT segment, COUNT(*) AS customer_count, ROUND(AVG(lifetime_value), 2) AS avg_ltv, ROUND(MAX(lifetime_value), 2) AS max_ltv FROM customers GROUP BY segment ORDER BY avg_ltv DESC",
+    "category": "customers",
+    "difficulty": "medium",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "Which customers have placed more than 10 orders?",
+    "expected_sql": "SELECT c.name, c.segment, COUNT(o.id) AS order_count, ROUND(SUM(o.total_amount), 2) AS total_spent FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name, c.segment HAVING order_count > 10 ORDER BY order_count DESC",
+    "category": "customers",
+    "difficulty": "medium",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "How many new customers were acquired each year?",
+    "expected_sql": "SELECT strftime('%Y', created_at) AS year, COUNT(*) AS new_customers FROM customers GROUP BY year ORDER BY year",
+    "category": "customers",
+    "difficulty": "medium",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What percentage of customers have never placed an order?",
+    "expected_sql": "SELECT COUNT(*) AS total_customers, SUM(CASE WHEN o.customer_id IS NULL THEN 1 ELSE 0 END) AS no_orders, ROUND(SUM(CASE WHEN o.customer_id IS NULL THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 1) AS pct_no_orders FROM customers c LEFT JOIN (SELECT DISTINCT customer_id FROM orders) o ON o.customer_id = c.id",
+    "category": "customers",
+    "difficulty": "medium",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "Show churn-risk customers with their last order date and total spend",
+    "expected_sql": "SELECT c.name, c.email, c.segment, ROUND(c.lifetime_value, 2) AS lifetime_value, MAX(o.created_at) AS last_order_date, COUNT(o.id) AS total_orders FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE c.churn_risk = 1 GROUP BY c.id, c.name, c.email, c.segment, c.lifetime_value ORDER BY lifetime_value DESC LIMIT 20",
+    "category": "customers",
+    "difficulty": "hard",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "What is the support ticket volume and average CSAT score by customer segment?",
+    "expected_sql": "SELECT c.segment, COUNT(st.id) AS ticket_count, ROUND(AVG(CAST(st.csat_score AS REAL)), 2) AS avg_csat FROM customers c JOIN support_tickets st ON st.customer_id = c.id WHERE st.csat_score IS NOT NULL GROUP BY c.segment ORDER BY ticket_count DESC",
+    "category": "customers",
+    "difficulty": "hard",
+    "expected_chart_type": "bar"
+  }
+]

@@ -1,0 +1,72 @@
+[
+  {
+    "question": "What is the average order fulfillment time in days?",
+    "expected_sql": "SELECT ROUND(AVG(julianday(shipped_at) - julianday(created_at)), 2) AS avg_fulfillment_days FROM orders WHERE status = 'completed' AND shipped_at IS NOT NULL",
+    "category": "operations",
+    "difficulty": "easy",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "How many support tickets are there by category?",
+    "expected_sql": "SELECT category, COUNT(*) AS ticket_count FROM support_tickets GROUP BY category ORDER BY ticket_count DESC",
+    "category": "operations",
+    "difficulty": "easy",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What is the current support ticket status breakdown?",
+    "expected_sql": "SELECT status, COUNT(*) AS count FROM support_tickets GROUP BY status ORDER BY count DESC",
+    "category": "operations",
+    "difficulty": "easy",
+    "expected_chart_type": "pie"
+  },
+  {
+    "question": "How many support tickets are open versus resolved?",
+    "expected_sql": "SELECT CASE WHEN status IN ('open', 'in_progress') THEN 'Open' ELSE 'Resolved' END AS ticket_state, COUNT(*) AS ticket_count FROM support_tickets GROUP BY ticket_state ORDER BY ticket_count DESC",
+    "category": "operations",
+    "difficulty": "easy",
+    "expected_chart_type": "pie"
+  },
+  {
+    "question": "What is the average order fulfillment time in days by region?",
+    "expected_sql": "SELECT r.name AS region, ROUND(AVG(julianday(o.shipped_at) - julianday(o.created_at)), 2) AS avg_fulfillment_days FROM orders o JOIN regions r ON r.id = o.region_id WHERE o.status = 'completed' AND o.shipped_at IS NOT NULL GROUP BY r.id, r.name ORDER BY avg_fulfillment_days",
+    "category": "operations",
+    "difficulty": "medium",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What is the average support ticket resolution time in hours by priority?",
+    "expected_sql": "SELECT priority, COUNT(*) AS resolved_tickets, ROUND(AVG((julianday(resolved_at) - julianday(created_at)) * 24), 1) AS avg_hours_to_resolve FROM support_tickets WHERE resolved_at IS NOT NULL GROUP BY priority ORDER BY avg_hours_to_resolve",
+    "category": "operations",
+    "difficulty": "medium",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What is the monthly support ticket volume trend?",
+    "expected_sql": "SELECT strftime('%Y-%m', created_at) AS month, COUNT(*) AS ticket_count FROM support_tickets GROUP BY month ORDER BY month",
+    "category": "operations",
+    "difficulty": "medium",
+    "expected_chart_type": "line"
+  },
+  {
+    "question": "What is the order cancellation rate by region?",
+    "expected_sql": "SELECT r.name AS region, COUNT(*) AS total_orders, SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled, ROUND(SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 1) AS cancellation_rate_pct FROM orders o JOIN regions r ON r.id = o.region_id GROUP BY r.id, r.name ORDER BY cancellation_rate_pct DESC",
+    "category": "operations",
+    "difficulty": "medium",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What are the average CSAT scores broken down by support ticket category and priority?",
+    "expected_sql": "SELECT category, priority, COUNT(*) AS resolved_tickets, ROUND(AVG(CAST(csat_score AS REAL)), 2) AS avg_csat FROM support_tickets WHERE csat_score IS NOT NULL GROUP BY category, priority ORDER BY category, avg_csat",
+    "category": "operations",
+    "difficulty": "hard",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "Show inventory event summary with net stock changes by product category",
+    "expected_sql": "SELECT pc.name AS category, SUM(CASE WHEN ie.event_type = 'restock' THEN ie.quantity_delta ELSE 0 END) AS total_restocked, SUM(CASE WHEN ie.event_type = 'sale' THEN ABS(ie.quantity_delta) ELSE 0 END) AS total_sold, SUM(ie.quantity_delta) AS net_stock_change FROM inventory_events ie JOIN products p ON p.id = ie.product_id JOIN product_categories pc ON pc.id = p.category_id GROUP BY pc.id, pc.name ORDER BY net_stock_change",
+    "category": "operations",
+    "difficulty": "hard",
+    "expected_chart_type": "bar"
+  }
+]

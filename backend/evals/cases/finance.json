@@ -1,0 +1,72 @@
+[
+  {
+    "question": "What is the total revenue and order count from all completed orders?",
+    "expected_sql": "SELECT ROUND(SUM(total_amount), 2) AS total_revenue, COUNT(*) AS total_orders FROM orders WHERE status = 'completed'",
+    "category": "finance",
+    "difficulty": "easy",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "What is the revenue and order count split by order status?",
+    "expected_sql": "SELECT status, COUNT(*) AS order_count, ROUND(SUM(total_amount), 2) AS total_amount, ROUND(AVG(total_amount), 2) AS avg_order_value FROM orders GROUP BY status ORDER BY total_amount DESC",
+    "category": "finance",
+    "difficulty": "easy",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What is the average, minimum, and maximum order value for completed orders?",
+    "expected_sql": "SELECT ROUND(AVG(total_amount), 2) AS avg_order_value, ROUND(MIN(total_amount), 2) AS min_order_value, ROUND(MAX(total_amount), 2) AS max_order_value FROM orders WHERE status = 'completed'",
+    "category": "finance",
+    "difficulty": "easy",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "What is the total discount value given across all completed orders?",
+    "expected_sql": "SELECT ROUND(SUM(oi.quantity * oi.unit_price * oi.discount_pct), 2) AS total_discount_given, COUNT(DISTINCT o.id) AS orders_with_discounts FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE o.status = 'completed' AND oi.discount_pct > 0",
+    "category": "finance",
+    "difficulty": "easy",
+    "expected_chart_type": "table_only"
+  },
+  {
+    "question": "What is the monthly revenue trend for 2024?",
+    "expected_sql": "SELECT strftime('%Y-%m', created_at) AS month, ROUND(SUM(total_amount), 2) AS revenue, COUNT(*) AS order_count FROM orders WHERE status = 'completed' AND strftime('%Y', created_at) = '2024' GROUP BY month ORDER BY month",
+    "category": "finance",
+    "difficulty": "medium",
+    "expected_chart_type": "line"
+  },
+  {
+    "question": "What is the revenue and order volume broken down by customer segment?",
+    "expected_sql": "SELECT c.segment, COUNT(DISTINCT o.id) AS order_count, ROUND(SUM(o.total_amount), 2) AS total_revenue, ROUND(AVG(o.total_amount), 2) AS avg_order_value FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.status = 'completed' GROUP BY c.segment ORDER BY total_revenue DESC",
+    "category": "finance",
+    "difficulty": "medium",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What is the gross profit by product category?",
+    "expected_sql": "SELECT pc.name AS category, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount_pct)), 2) AS gross_revenue, ROUND(SUM(oi.quantity * p.cost), 2) AS total_cost, ROUND(SUM(oi.quantity * (oi.unit_price * (1 - oi.discount_pct) - p.cost)), 2) AS gross_profit FROM order_items oi JOIN products p ON p.id = oi.product_id JOIN product_categories pc ON pc.id = p.category_id JOIN orders o ON o.id = oi.order_id WHERE o.status = 'completed' GROUP BY pc.id, pc.name ORDER BY gross_profit DESC",
+    "category": "finance",
+    "difficulty": "medium",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "Which are the top 10 highest revenue days?",
+    "expected_sql": "SELECT DATE(created_at) AS sale_date, COUNT(*) AS order_count, ROUND(SUM(total_amount), 2) AS daily_revenue FROM orders WHERE status = 'completed' GROUP BY sale_date ORDER BY daily_revenue DESC LIMIT 10",
+    "category": "finance",
+    "difficulty": "medium",
+    "expected_chart_type": "bar"
+  },
+  {
+    "question": "What is the quarter-over-quarter revenue trend across all years?",
+    "expected_sql": "SELECT strftime('%Y', created_at) AS year, CASE WHEN CAST(strftime('%m', created_at) AS INTEGER) <= 3 THEN 'Q1' WHEN CAST(strftime('%m', created_at) AS INTEGER) <= 6 THEN 'Q2' WHEN CAST(strftime('%m', created_at) AS INTEGER) <= 9 THEN 'Q3' ELSE 'Q4' END AS quarter, ROUND(SUM(total_amount), 2) AS revenue, COUNT(*) AS orders FROM orders WHERE status = 'completed' GROUP BY year, quarter ORDER BY year, quarter",
+    "category": "finance",
+    "difficulty": "hard",
+    "expected_chart_type": "line"
+  },
+  {
+    "question": "What is the revenue at risk from churned customers — total and average lifetime value by segment?",
+    "expected_sql": "SELECT c.segment, COUNT(c.id) AS at_risk_customers, ROUND(SUM(c.lifetime_value), 2) AS total_ltv_at_risk, ROUND(AVG(c.lifetime_value), 2) AS avg_ltv_at_risk FROM customers c WHERE c.churn_risk = 1 GROUP BY c.segment ORDER BY total_ltv_at_risk DESC",
+    "category": "finance",
+    "difficulty": "hard",
+    "expected_chart_type": "bar"
+  }
+]
